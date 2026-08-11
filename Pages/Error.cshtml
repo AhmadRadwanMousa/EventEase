@@ -1,0 +1,30 @@
+@page
+@model EventEase.Pages.ErrorModel
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EventEase - Error</title>
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body>
+    <div class="page">
+        <main class="content">
+            <div class="message message-error">
+                <h1>Something went wrong</h1>
+                <p>An error occurred while processing your request.</p>
+                @if (Model.ShowRequestId)
+                {
+                    <p>Request ID: @Model.RequestId</p>
+                }
+                <a class="button" href="/events">Back to events</a>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

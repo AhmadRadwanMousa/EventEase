@@ -1,0 +1,79 @@
+@page "/register/{Id:int}"
+@inject EventService EventService
+@inject UserSessionService Session
+
+<PageTitle>EventEase - Registration</PageTitle>
+
+@if (selectedEvent is null)
+{
+    <div class="message message-error">
+        <h1>Event not found</h1>
+        <p>You cannot register for an event that does not exist.</p>
+        <a class="button" href="events">Back to events</a>
+    </div>
+}
+else
+{
+    <h1>Register for @selectedEvent.Name</h1>
+
+    <EventCard Event="selectedEvent" ShowActions="false" />
+
+    @if (submitted)
+    {
+        <div class="message message-success">
+            <p>Thank you, @model.Name. You are registered for @selectedEvent.Name.</p>
+            <p>A confirmation was sent to @model.Email.</p>
+            <div class="card-actions">
+                <a class="button" href="events">Back to events</a>
+                <a class="button button-primary" href="my-events">View my registrations</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <EditForm Model="model" OnValidSubmit="HandleValidSubmit" class="form">
+            <DataAnnotationsValidator />
+
+            <div class="form-field">
+                <label for="name">Name</label>
+                <InputText id="name" @bind-Value="model.Name" />
+                <ValidationMessage For="@(() => model.Name)" />
+            </div>
+
+            <div class="form-field">
+                <label for="email">Email</label>
+                <InputText id="email" @bind-Value="model.Email" />
+                <ValidationMessage For="@(() => model.Email)" />
+            </div>
+
+            <button class="button button-primary" type="submit">Complete registration</button>
+        </EditForm>
+    }
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private Event? selectedEvent;
+    private RegistrationModel model = new();
+    private bool submitted;
+
+    protected override void OnParametersSet()
+    {
+        selectedEvent = EventService.GetEventById(Id);
+        model = new RegistrationModel { Name = Session.UserName ?? string.Empty, Email = Session.UserEmail ?? string.Empty };
+        submitted = false;
+    }
+
+    private void HandleValidSubmit()
+    {
+        if (selectedEvent is null)
+        {
+            return;
+        }
+
+        Session.RegisterForEvent(model.Name, model.Email, selectedEvent);
+        submitted = true;
+    }
+}

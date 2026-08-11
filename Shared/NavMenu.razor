@@ -1,0 +1,22 @@
+@implements IDisposable
+@inject UserSessionService Session
+@inject NavigationManager Navigation
+
+<nav class="nav-menu">
+    <NavLink href="events" Match="NavLinkMatch.All">Events</NavLink>
+    <NavLink href="my-events">My Registrations (@Session.RegisteredEvents.Count)</NavLink>
+</nav>
+
+@code {
+    protected override void OnInitialized()
+    {
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e) => StateHasChanged();
+
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
+    }
+}

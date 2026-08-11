@@ -1,0 +1,30 @@
+@page "/"
+@page "/events"
+@inject EventService EventService
+
+<PageTitle>EventEase - Events</PageTitle>
+
+<h1>Upcoming events</h1>
+
+@if (events.Count == 0)
+{
+    <p class="message">There are no events to show.</p>
+}
+else
+{
+    <div class="card-grid">
+        @foreach (var item in events)
+        {
+            <EventCard @key="item.Id" Event="item" />
+        }
+    </div>
+}
+
+@code {
+    private IReadOnlyList<Event> events = Array.Empty<Event>();
+
+    protected override void OnInitialized()
+    {
+        events = EventService.GetEvents();
+    }
+}

@@ -1,0 +1,42 @@
+@page "/events/{Id:int}"
+@inject EventService EventService
+@inject UserSessionService Session
+
+<PageTitle>EventEase - Event details</PageTitle>
+
+@if (selectedEvent is null)
+{
+    <div class="message message-error">
+        <h1>Event not found</h1>
+        <p>No event exists with the id @Id.</p>
+        <a class="button" href="events">Back to events</a>
+    </div>
+}
+else
+{
+    <h1>@selectedEvent.Name</h1>
+
+    <EventCard Event="selectedEvent" ShowActions="false" />
+
+    @if (Session.IsRegistered(selectedEvent.Id))
+    {
+        <p class="message message-success">You are registered for this event.</p>
+    }
+
+    <div class="card-actions">
+        <a class="button" href="events">Back to events</a>
+        <a class="button button-primary" href="@($"register/{selectedEvent.Id}")">Register for this event</a>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private Event? selectedEvent;
+
+    protected override void OnParametersSet()
+    {
+        selectedEvent = EventService.GetEventById(Id);
+    }
+}

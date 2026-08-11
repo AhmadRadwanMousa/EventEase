@@ -1,0 +1,37 @@
+@if (!IsDisplayable)
+{
+    <div class="card card-invalid">
+        <p>This event's details are unavailable right now.</p>
+    </div>
+}
+else
+{
+    <div class="card">
+        <h3 class="card-title">@Event!.Name</h3>
+        <p class="card-line">@Event.Date.ToString("dddd, dd MMMM yyyy 'at' h:mm tt")</p>
+        <p class="card-line">@(string.IsNullOrWhiteSpace(Event.Location) ? "Location to be announced" : Event.Location)</p>
+
+        @if (ShowActions)
+        {
+            <div class="card-actions">
+                <a class="button" href="@($"events/{Event.Id}")">View details</a>
+                <a class="button button-primary" href="@($"register/{Event.Id}")">Register</a>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    [Parameter]
+    public Event? Event { get; set; }
+
+    [Parameter]
+    public bool ShowActions { get; set; } = true;
+
+    private bool IsDisplayable =>
+        Event is not null
+        && !string.IsNullOrWhiteSpace(Event.Name)
+        && Event.Date != default
+        && Event.Date != DateTime.MinValue
+        && Event.Date != DateTime.MaxValue;
+}

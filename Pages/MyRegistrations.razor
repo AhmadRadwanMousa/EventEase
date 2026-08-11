@@ -1,0 +1,32 @@
+@page "/my-events"
+@inject UserSessionService Session
+
+<PageTitle>EventEase - My registrations</PageTitle>
+
+<h1>Attendance tracker</h1>
+
+@if (string.IsNullOrWhiteSpace(Session.UserName))
+{
+    <p class="message">No one is registered in this session yet.</p>
+}
+else
+{
+    <p class="message">Signed in as @Session.UserName.</p>
+}
+
+@if (Session.RegisteredEvents.Count == 0)
+{
+    <p class="message">You have not registered for any events yet.</p>
+    <a class="button button-primary" href="events">Browse events</a>
+}
+else
+{
+    <p>You are attending @Session.RegisteredEvents.Count event(s) this session.</p>
+
+    <div class="card-grid">
+        @foreach (var item in Session.RegisteredEvents)
+        {
+            <EventCard @key="item.Id" Event="item" ShowActions="false" />
+        }
+    </div>
+}
